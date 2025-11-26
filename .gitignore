@@ -1,0 +1,12 @@
+.env
+.env.example
+
+__pycache__
+
+node_modules
+
+playwright
+
+streamlit
+
+venv

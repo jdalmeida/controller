@@ -1,0 +1,6 @@
+streamlit
+google-generativeai
+browser-use
+python-dotenv
+playwright
+langchain-google-genai
