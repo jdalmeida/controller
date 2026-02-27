@@ -1,6 +1,6 @@
 streamlit
-google-generativeai
+openai
 browser-use
 python-dotenv
 playwright
-langchain-google-genai
+langchain-openai

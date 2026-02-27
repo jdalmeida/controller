@@ -1,16 +1,22 @@
-import google.generativeai as genai
+from openai import AzureOpenAI
 import json
-import os
 
-def decompose_task(task_description, api_key):
+def decompose_task(task_description, azure_endpoint, azure_api_key, model="gpt-5"):
     """
-    Uses Google Gemini to decompose a high-level task into a list of browser-executable steps.
+    Uses Azure OpenAI to decompose a high-level task into a list of browser-executable steps.
     """
-    if not api_key:
-        raise ValueError("API Key is required")
+    if not azure_endpoint or not azure_api_key:
+        raise ValueError("Azure endpoint and API key are required")
 
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-pro')
+    # Ensure endpoint ends with /
+    if not azure_endpoint.endswith('/'):
+        azure_endpoint += '/'
+    
+    client = AzureOpenAI(
+        azure_endpoint=azure_endpoint,
+        api_key=azure_api_key,
+        api_version="2024-12-01-preview"  # Updated to latest stable version
+    )
 
     prompt = f"""
     You are an expert project manager and automation architect.
@@ -33,9 +39,18 @@ def decompose_task(task_description, api_key):
     """
 
     try:
-        response = model.generate_content(prompt)
-        text = response.text.strip()
-        # Clean up potential markdown formatting if Gemini adds it despite instructions
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": "You are a helpful assistant that breaks down tasks into browser automation steps."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7
+        )
+        
+        text = response.choices[0].message.content.strip()
+        
+        # Clean up potential markdown formatting
         if text.startswith("```json"):
             text = text[7:]
         if text.endswith("```"):
